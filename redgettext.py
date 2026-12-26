@@ -14,7 +14,7 @@ import polib
 __version__ = "4.0.0"
 
 CLASS_DECORATOR_NAMES = ("cog_i18n",)
-FUNCTION_DECORATOR_NAMES = ("command", "group")
+FUNCTION_DECORATOR_NAMES = ("command", "group", "hybrid_command", "hybrid_group")
 DEFAULT_KEYWORDS = ["_"]
 
 
@@ -67,9 +67,9 @@ class POTFileManager:
             current_dir = path.parent
         self._current_outfile = current_dir / opts.output_dir / opts.output_filename
         if self._current_outfile not in self._potfiles:
-            self.current_potfile = polib.POFile()
-            self._potfiles[self._current_outfile] = self.current_potfile
-            self.current_potfile.metadata = self.get_potfile_metadata()
+            potfile = self._potfiles[self._current_outfile] = polib.POFile()
+            potfile.metadata = self.get_potfile_metadata()
+        self.current_potfile = self._potfiles[self._current_outfile]
 
     @staticmethod
     def get_potfile_metadata() -> Dict[str, str]:
@@ -104,7 +104,7 @@ class POTFileManager:
         if self.current_potfile is None:
             raise RuntimeError("There's no pot file set.")
 
-        occurrence = (str(self.current_infile), lineno)
+        occurrence = (self.current_infile.as_posix(), lineno)
 
         if not msgid:
             print(
@@ -471,7 +471,7 @@ def main(args: Optional[List[str]] = None) -> int:
     for path in all_infiles:
         if args.verbose:
             print(f"Working on {path}")
-        with path.open("r") as fp:
+        with path.open("r", encoding="utf-8") as fp:
             potfile_manager.set_current_file(path)
             try:
                 MessageExtractor.extract_messages(fp.read(), potfile_manager)
