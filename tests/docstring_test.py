@@ -11,7 +11,7 @@ from tests.utils import FILENAME, get_extractor, get_test_potfile
 REAL_DOCSTRINGS = ('"""doc"""', "r'''doc'''", "R'doc'", 'u"doc"', "'d' 'o'\\\n'c'")
 FAKE_DOCSTRINGS = ('b"""doc"""', 'f"""doc"""')
 CLASS_DECORATORS = ("cog_i18n",)
-FUNCTION_DECORATORS = ("command", "group")
+FUNCTION_DECORATORS = ("command", "group", "hybrid_command", "hybrid_group")
 INVALID_DECORATORS = ("commands", "staticmethod")
 
 MODULE_TMPL = "{docstring}\n"
